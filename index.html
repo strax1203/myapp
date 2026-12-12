@@ -1,5 +1,71 @@
-const sectors = 8;
-    // Шансы на победу в зависимости от множителя
+const canvas = document.getElementById('wheel');
+  const ctx = canvas.getContext('2d');
+  let angle = 0;
+
+  function setChance(mult, btn) {
+    if (spinning) return;
+    currentMult = mult;
+    document.querySelectorAll('.chance-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    updateUI();
+  }
+
+  function drawWheel() {
+    const cx = 75, cy = 75, r = 72;
+    const sectors = 8; 
+    ctx.clearRect(0, 0, 150, 150);
+
+    for (let i = 0; i < sectors; i++) {
+      const start = angle + (i * 2 * Math.PI / sectors);
+      const end = start + (2 * Math.PI / sectors);
+      
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, r, start, end);
+      
+      // Темные и золотые сектора
+      ctx.fillStyle = i === 0 ? '#28a745' : (i % 2 === 0 ? '#ffd700' : '#1e1e1e');
+      ctx.fill();
+      ctx.strokeStyle = '#333';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(start + (end - start) / 2);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = (i % 2 !== 0) ? '#ffd700' : '#000000'; // На черном - золотой, на золотом - черный
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText(i === 0 ? 'WIN' : 'LOSE', r - 10, 3);
+      ctx.restore();
+    }
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 15, 0, 2 * Math.PI);
+    ctx.fillStyle = '#121212';
+    ctx.fill();
+    ctx.strokeStyle = '#ffd700';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function spinWheel() {
+    if (spinning) return;
+
+    if (balance < selectedSkin.price) {
+      document.getElementById('result').innerText = 'Недостаточно звёзд на балансе';
+      return;
+    }
+
+    spinning = true;
+    document.getElementById('upgradeBtn').disabled = true;
+    document.getElementById('result').innerText = 'Крутится...';
+
+    balance -= selectedSkin.price;
+    localStorage.setItem('balance', balance);
+    renderBalance();
+
+    const sectors = 8;
     let winChance = 0.4; 
     if (currentMult === 4) winChance = 0.25;
     if (currentMult === 35) winChance = 0.05;
@@ -9,7 +75,6 @@ const sectors = 8;
     const isWin = Math.random() < winChance;
     const winIndex = isWin ? 0 : Math.floor(Math.random() * 7) + 1; 
 
-    // Анимация колеса
     const sectorSize = 2 * Math.PI / sectors;
     const targetLocal = winIndex * sectorSize + sectorSize / 2;
     const baseAngle = (3 * Math.PI / 2 - targetLocal + 2 * Math.PI * 100) % (2 * Math.PI);
@@ -42,9 +107,9 @@ const sectors = 8;
     
     if (isWin) {
       balance += targetPrice;
-      document.getElementById('result').innerText = `🎉 Победа! Вы получили ${targetPrice} ⭐`;
+      document.getElementById('result').innerText = 🎉 Победа! Вы получили ${targetPrice} ⭐;
     } else {
-      document.getElementById('result').innerText = `💀 Проигрыш. Вы потеряли ${betSkin.price} ⭐`;
+      document.getElementById('result').innerText = 💀 Проигрыш. Вы потеряли ${betSkin.price} ⭐;
     }
     
     localStorage.setItem('balance', balance);
@@ -55,12 +120,10 @@ const sectors = 8;
     document.getElementById('balance').innerText = 'Баланс: ' + balance + ' ⭐';
   }
 
-  // Запуск
   renderBalance();
-  updateClaimTimer();
   renderInventory();
   drawWheel();
-  setChance(2, document.querySelectorAll('.chance-btn')[0]); // По умолчанию x2
+  setChance(2, document.querySelectorAll('.chance-btn')[0]); 
 </script>
 </body>
 </html>
