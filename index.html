@@ -1,0 +1,66 @@
+const sectors = 8;
+    // Шансы на победу в зависимости от множителя
+    let winChance = 0.4; 
+    if (currentMult === 4) winChance = 0.25;
+    if (currentMult === 35) winChance = 0.05;
+    if (currentMult === 50) winChance = 0.02;
+    if (currentMult === 75) winChance = 0.01;
+
+    const isWin = Math.random() < winChance;
+    const winIndex = isWin ? 0 : Math.floor(Math.random() * 7) + 1; 
+
+    // Анимация колеса
+    const sectorSize = 2 * Math.PI / sectors;
+    const targetLocal = winIndex * sectorSize + sectorSize / 2;
+    const baseAngle = (3 * Math.PI / 2 - targetLocal + 2 * Math.PI * 100) % (2 * Math.PI);
+    const finalAngle = angle + (2 * Math.PI * 8) + ((baseAngle - angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI));
+
+    const startAngle = angle;
+    const delta = finalAngle - startAngle;
+    const spinTime = 3500;
+    const start = performance.now();
+
+    function animate(now) {
+      const t = Math.min((now - start) / spinTime, 1);
+      const ease = 1 - Math.pow(1 - t, 3); 
+      angle = startAngle + delta * ease;
+      drawWheel();
+      
+      if (t < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        spinning = false;
+        document.getElementById('upgradeBtn').disabled = false;
+        finishSpin(isWin, selectedSkin, currentMult);
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+
+  function finishSpin(isWin, betSkin, mult) {
+    const targetPrice = betSkin.price * mult;
+    
+    if (isWin) {
+      balance += targetPrice;
+      document.getElementById('result').innerText = `🎉 Победа! Вы получили ${targetPrice} ⭐`;
+    } else {
+      document.getElementById('result').innerText = `💀 Проигрыш. Вы потеряли ${betSkin.price} ⭐`;
+    }
+    
+    localStorage.setItem('balance', balance);
+    renderBalance();
+  }
+
+  function renderBalance() {
+    document.getElementById('balance').innerText = 'Баланс: ' + balance + ' ⭐';
+  }
+
+  // Запуск
+  renderBalance();
+  updateClaimTimer();
+  renderInventory();
+  drawWheel();
+  setChance(2, document.querySelectorAll('.chance-btn')[0]); // По умолчанию x2
+</script>
+</body>
+</html>
