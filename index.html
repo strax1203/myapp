@@ -9,20 +9,10 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding: 15px 12px 12px; background: radial-gradient(circle at top, #0f172a 0%, #020617 100%); color: #fff; font-family: sans-serif; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; position: relative; }
   
+  /* НОВОГОДНИЙ СНЕГ */
   .snow-layer { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; pointer-events: none; z-index: 0; overflow: hidden; }
-  .snowflake {
-    position: absolute;
-    top: -10vh;
-    color: #fff;
-    font-size: 1.5em;
-    opacity: 0.7;
-    animation: fall linear infinite;
-    text-shadow: 0 0 5px rgba(255,255,255,0.5);
-  }
-  @keyframes fall {
-    0% { transform: translateY(-10vh) translateX(0) rotate(0deg); }
-    100% { transform: translateY(110vh) translateX(100vw) rotate(360deg); }
-  }
+  .snowflake { position: absolute; top: -10vh; color: #fff; font-size: 1.5em; opacity: 0.7; animation: fall linear infinite; text-shadow: 0 0 5px rgba(255,255,255,0.5); }
+  @keyframes fall { 0% { transform: translateY(-10vh) translateX(0) rotate(0deg); } 100% { transform: translateY(110vh) translateX(100vw) rotate(360deg); } }
   
   .bg-pattern { position: fixed; top: -50%; left: -50%; right: -50%; bottom: -50%; font-size: 80px; line-height: 180px; letter-spacing: 60px; word-spacing: 100px; color: rgba(56, 189, 248, 0.1); transform: rotate(-15deg); z-index: -1; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; text-align: center; }
   .header, .tabs, .tab-content, .inventory-wrapper { position: relative; z-index: 1; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
@@ -41,7 +31,7 @@
   .gift-box { display: flex; flex-direction: column; align-items: center; background: rgba(251,191,36,0.15); border: 3px solid #fbbf24; backdrop-filter: blur(5px); border-radius: 10px; padding: 10px 6px; width: 105px; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
   .gift-box .title { font-size: 12px; color: #e0e0e0; font-weight: bold; margin-bottom: 6px; }
   .gift-box .img-placeholder { width: 60px; height: 60px; background: rgba(255,255,255,0.1); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 6px; border: 1px solid #fbbf24; }
-[13.12.2026 3:00] : .gift-box .name { font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 2px; color: #f0f0f0; }
+[13.12.2026 3:10] : .gift-box .name { font-size: 13px; font-weight: bold; text-align: center; margin-bottom: 2px; color: #f0f0f0; }
   .gift-box .price { font-size: 13px; color: #fbbf24; font-weight: bold; }
   .chances-container { display: flex; justify-content: space-between; width: 100%; max-width: 400px; margin-bottom: 16px; }
   .chance-btn { flex: 1; padding: 8px 0; background: rgba(30,30,30,0.95); color: #888; backdrop-filter: blur(5px); border: 2px solid #fbbf24; border-radius: 8px; margin: 0 3px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.2s; display: flex; flex-direction: column; align-items: center; }
@@ -75,14 +65,13 @@
   .buy-btn:active { transform: scale(0.95); }
   .buy-btn:disabled { background: #333; color: #777; cursor: not-allowed; }
   .star-claim-box { background: rgba(30,30,30,0.95); border: 2px solid #fbbf24; border-radius: 12px; padding: 20px; width: 100%; text-align: center; box-shadow: 0 0 20px rgba(251,191,36,0.2); }
-[13.12.2026 3:00] : .star-claim-btn { padding: 16px; font-size: 18px; width: 100%; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; border: none; border-radius: 8px; cursor: pointer; font-weight: 900; text-transform: uppercase; box-shadow: 0 5px 15px rgba(245,158,11,0.4); transition: 0.2s; }
+[13.12.2026 3:10] : .star-claim-btn { padding: 16px; font-size: 18px; width: 100%; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #000; border: none; border-radius: 8px; cursor: pointer; font-weight: 900; text-transform: uppercase; box-shadow: 0 5px 15px rgba(245,158,11,0.4); transition: 0.2s; }
   .star-claim-btn:disabled { background: #333; color: #777; box-shadow: none; cursor: not-allowed; }
   .timer-text { font-size: 16px; color: #fbbf24; margin-top: 15px; font-weight: bold; }
 </style>
 </head>
 <body>
   <div class="snow-layer" id="snow-layer"></div>
-  
   <div class="bg-pattern" id="bg-upgrader">🎅 🎄 ❄️ ⛄ 🦌 🎁 ⭐ 🔔 🧦 🕯️ 🎅 🎄 ❄️ ⛄ 🦌 🎁 ⭐ 🔔 🧦 🕯️</div>
   <div class="bg-pattern" id="bg-stars" style="display: none;">🛸 👽 🌌 🌠 ☄️ 🪐 🔭 🛰️ 🌍 🌙 🛸 👽 🌌 🌠 ☄️ 🪐 🔭 🛰️ 🌍 🌙</div>
   
@@ -150,16 +139,22 @@
   </div>
 
 <script>
+  // Отлавливаем ошибки в консоль (чтобы если что-то сломается, мы знали где)
+  window.onerror = function(msg, url, line) {
+    alert("Ошибка в коде: " + msg + "\nСтрока: " + line);
+    return false;
+  };
+
   const tg = window.Telegram.WebApp;
   tg.ready(); tg.expand();
 
   const snowLayer = document.getElementById('snow-layer');
-  for (let i = 0; i < 30; i++) {
+[13.12.2026 3:10] : for (let i = 0; i < 30; i++) {
     const flake = document.createElement('div');
     flake.classList.add('snowflake');
     flake.innerHTML = '❄';
     flake.style.left = Math.random() * 100 + 'vw';
-[13.12.2026 3:00] : flake.style.animationDuration = (Math.random() * 6 + 4) + 's';
+    flake.style.animationDuration = (Math.random() * 6 + 4) + 's';
     flake.style.animationDelay = Math.random() * 5 + 's';
     flake.style.fontSize = (Math.random() * 1 + 0.8) + 'em';
     flake.style.opacity = Math.random() * 0.5 + 0.3;
@@ -186,9 +181,14 @@
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    document.getElementById('bg-upgrader').style.display = tabId === 'upgrader' ? 'flex' : 'none';
-    document.getElementById('bg-stars').style.display = tabId === 'stars' ? 'flex' : 'none';
+    const activeTab = document.getElementById('tab-' + tabId);
+    if (activeTab) activeTab.classList.add('active');
+    
+    const bgUpgrader = document.getElementById('bg-upgrader');
+    const bgStars = document.getElementById('bg-stars');
+    if (bgUpgrader) bgUpgrader.style.display = tabId === 'upgrader' ? 'flex' : 'none';
+    if (bgStars) bgStars.style.display = tabId === 'stars' ? 'flex' : 'none';
+    
     if (tabId === 'shop') renderShop();
     if (tabId === 'stars') updateTimer();
   }
@@ -253,12 +253,11 @@
     if (userInventory.length === 0) { alert('У вас нет подарков! Купите их в магазине.'); return; }
     document.getElementById('inv-content').classList.toggle('open');
   }
-
-  function renderInventory() {
+[13.12.2026 3:10] : function renderInventory() {
     const grid = document.getElementById('inv-grid');
     if (userInventory.length === 0) {
       grid.innerHTML = '<div style="grid-column:span 4;text-align:center;color:#888;font-size:12px;padding:10px;">Пусто. Купите подарки в магазине!</div>';
-[13.12.2026 3:00] : return;
+      return;
     }
     grid.innerHTML = userInventory.map((item, index) => 
       <div class="inv-item ${item.id === selectedSkin.id ? 'selected' : ''}" onclick="selectSkin(${index})">
@@ -309,7 +308,8 @@
     currentMult = mult;
     document.querySelectorAll('.chance-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    updateUI(); // ВОТ ЭТА СТРОЧКА ВСЁ ЧИНИТ
+    drawWheel();
+    updateUI(); // Двойной вызов для надежности
   }
 
   function drawWheel() {
@@ -334,7 +334,7 @@
     document.getElementById('upgradeBtn').disabled = true;
     document.getElementById('result').innerText = 'Крутится...';
     const skinIndex = userInventory.findIndex(s => s.id === selectedSkin.id);
-    if (skinIndex > -1) {
+[13.12.2026 3:10] : if (skinIndex > -1) {
       userInventory.splice(skinIndex, 1);
       localStorage.setItem('userInv', JSON.stringify(userInventory));
     }
@@ -342,7 +342,7 @@
     if (currentMult === 4) winChance = 0.25;
     if (currentMult === 35) winChance = 0.05;
     if (currentMult === 50) winChance = 0.02;
-[13.12.2026 3:00] : if (currentMult === 75) winChance = 0.01;
+    if (currentMult === 75) winChance = 0.01;
     const isWin = Math.random() < winChance;
     const targetAngle = isWin ? (angle + (2 * Math.PI * winChance / 2)) : (angle + (2 * Math.PI * winChance) + (2 * Math.PI * (1 - winChance) / 2));
     const finalAngle = angle + (2 * Math.PI * 8) + ((targetAngle - angle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI));
